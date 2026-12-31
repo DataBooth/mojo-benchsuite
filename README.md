@@ -42,6 +42,24 @@ BenchSuite complements Mojo stdlib `benchmark` by focusing on suite-level workfl
 - `benchmarks/bench_data_transform.mojo`
 - `benchmarks/bench_startup_costs.mojo`
 
+## Install from Mojo Forge
+
+```toml
+channels = [
+  "https://conda.modular.com/max",
+  "conda-forge",
+  "https://forge.mojolang.org",
+]
+```
+
+```bash
+pixi add mojo-benchsuite
+# from benchsuite import auto_benchmark, run_benchmarks, BenchResult
+```
+
+Drop-in template for any repo: [`templates/drop-in/`](templates/drop-in/).  
+Stable CLI flags: [`docs/CLI.md`](docs/CLI.md).
+
 ## Quick start
 
 ```bash

@@ -15,3 +15,7 @@ results/
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+.tmp-forge-channel/
+.tmp-consumer/
+kgen.trace.json.time-trace
