@@ -1,5 +1,12 @@
 # Roadmap
 
+## Mojo Forge baseline (shipped 2026-12-31)
+- Package line **0.10.0** on Mojo Forge; Mojo **1.3.x**.
+- Primary install: `pixi add mojo-benchsuite` (Forge channel last).
+- Product backlog: README **Roadmap**.
+
+---
+
 This document captures potential future enhancements for `mojo-benchsuite`.
 
 ## Potential: `BenchSuite` convenience object
