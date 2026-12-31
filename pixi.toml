@@ -1,47 +1,80 @@
 [workspace]
 authors = ["Michael Booth <michael@databooth.com.au>"]
-channels = ["conda-forge", "https://conda.modular.com/max"]
+channels = [
+    "https://conda.modular.com/max",
+    "conda-forge",
+    "https://forge.mojolang.org",
+]
+description = "Lightweight benchmark orchestration for Mojo: suite discovery, percentiles, reports, and CI baselines."
+license = "Apache-2.0"
 name = "mojo-benchsuite"
-platforms = ["osx-arm64", "linux-64"]
-version = "0.9.1"
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+preview = ["pixi-build"]
+readme = "README.md"
+version = "0.10.0"
+
+[package]
+name = "mojo-benchsuite"
+version = { workspace = true }
+description = { workspace = true }
+license = { workspace = true }
+license-file = "LICENSE"
+readme = { workspace = true }
+homepage = "https://github.com/DataBooth/mojo-benchsuite"
+repository = "https://github.com/DataBooth/mojo-benchsuite"
+documentation = "https://github.com/DataBooth/mojo-benchsuite#readme"
+
+[package.build]
+backend = { name = "pixi-build-mojo", version = "0.3.*", channels = [
+    "https://prefix.dev/pixi-build-backends",
+    "conda-forge",
+] }
+
+[package.build.config.pkg]
+name = "benchsuite"
+path = "src/benchsuite"
+format = "source"
+
+[package.run-dependencies]
+mojo-compiler = ">=1.3.0,<1.4.0"
 
 [activation]
 env = { MOJO_PATH = "$PIXI_PROJECT_ROOT/src" }
 
 [tasks]
-# Mojo version
 mojo-version = "mojo --version"
 
-# Examples
-run-example = "mojo -I src examples/simple_benches.mojo"
-run-example-complex = "mojo -I src examples/complex_pipeline_benches.mojo"
-run-example-startup = "mojo -I src examples/service_startup_benches.mojo"
-run-example-gpu = "mojo -I src examples/gpu_vector_add_benches.mojo"
+# Smoke / CI
+test = "python scripts/run_benchmarks.py --only '*/bench_adaptive.mojo' --summary-json benchmarks/reports/test_summary.json"
+test-all = "python scripts/run_benchmarks.py --summary-json benchmarks/reports/test_summary.json"
 
-# Benchmarks
-bench-comprehensive = "mojo -I src benchmarks/bench_comprehensive.mojo"
-bench-adaptive = "mojo -I src benchmarks/bench_adaptive.mojo"
-bench-strings = "mojo -I src -I benchmarks benchmarks/bench_string_utils.mojo"
-bench-config = "mojo -I src benchmarks/bench_config_workloads.mojo"
-bench-data-transform = "mojo -I src benchmarks/bench_data_transform.mojo"
-bench-startup = "mojo -I src benchmarks/bench_startup_costs.mojo"
+# Full suite
 bench-all = "python scripts/run_benchmarks.py"
-bench-summary = "python scripts/run_benchmarks.py --summary-json benchmarks/reports/summary.json"
-bench-save-baseline = "python scripts/run_benchmarks.py --summary-json benchmarks/reports/summary.json --save-baseline local"
-bench-compare-baseline = "python scripts/run_benchmarks.py --summary-json benchmarks/reports/summary.json --compare-baseline local --regression-threshold-percent 5.0"
+bench-adaptive = "python scripts/run_benchmarks.py --only '*/bench_adaptive.mojo'"
+bench-config = "python scripts/run_benchmarks.py --only '*/bench_config*.mojo'"
 
-# Report cleanup
-clean-reports = "rm -f benchmarks/reports/*.md benchmarks/reports/*.csv"
-clean-md = "rm -f benchmarks/reports/*.md"
-clean-csv = "rm -f benchmarks/reports/*.csv"
-list-reports = "ls -lh benchmarks/reports/ | grep -v '^total' | grep -v '.gitkeep'"
+# CLI examples (stable contract — see docs/CLI.md)
+bench = "python scripts/run_benchmarks.py"
+bench-only = "python scripts/run_benchmarks.py --only"
+bench-save-baseline = "python scripts/run_benchmarks.py --save-baseline"
+bench-compare-baseline = "python scripts/run_benchmarks.py --compare-baseline --fail-on-regression"
 
-# Testing / validation
-test = "python scripts/run_benchmarks.py --only bench_adaptive --summary-json benchmarks/reports/test_summary.json"
+# Examples
+run-example = "mojo -I src examples/simple.mojo"
+run-example-complex = "mojo -I src examples/complex.mojo"
+run-example-startup = "mojo -I src examples/startup.mojo"
+run-example-gpu = "mojo -I src examples/gpu.mojo"
+
+build-package = "mkdir -p dist && mojo precompile src/benchsuite -o dist/benchsuite.mojoc"
+precompile-package = "mkdir -p dist && mojo precompile src/benchsuite -o dist/benchsuite.mojoc"
+clean = "rm -rf dist __pycache__ .pytest_cache benchsuite.mojopkg benchsuite.mojoc"
+publish-local = "bash scripts/publish_local.sh"
+format = "mojo format src examples benchmarks"
 prek = "prek run --all-files"
 prek-install = "prek install -f"
 
 [dependencies]
-mojo = "==1.0.0"
+mojo = ">=1.3.0,<1.4.0"
 python = ">=3.11,<4"
 prek = ">=0.4.5,<1"
+rattler-build = ">=0.55.1,<0.56"

@@ -9,9 +9,18 @@ struct EnvironmentInfo(Copyable, Movable):
     var cpu_info: String
 
     def __init__(out self):
-        # Runtime-safe default; avoid Python subprocess interop here because
-        # keyword-argument typing changed in newer Mojo toolchains.
+        # Resolve Mojo version via Python when `mojo` is on PATH.
         self.mojo_version = "unknown"
+        try:
+            var sp = Python.import_module("subprocess")
+            var out = String(sp.getoutput("mojo --version"))
+            if out.byte_length() > 0:
+                var parts = out.split("\n")
+                self.mojo_version = String(String(parts[0]).strip())
+                if self.mojo_version.byte_length() == 0:
+                    self.mojo_version = "unknown"
+        except:
+            pass
         
         # Get CPU info using Mojo's sys.info
         var cores = num_physical_cores()
@@ -35,7 +44,7 @@ struct EnvironmentInfo(Copyable, Movable):
             self.cpu_info = String(cores) + " cores"
 
     def format(self) -> String:
-        return "Environment: Mojo " + self.mojo_version + " | OS: " + self.os_info + " | CPU: " + self.cpu_info
+        return "Environment: " + self.mojo_version + " | OS: " + self.os_info + " | CPU: " + self.cpu_info
 
 struct BenchResult(Copyable, Movable):
     """Individual benchmark result with statistics."""
@@ -335,14 +344,14 @@ struct BenchSuite:
     def __init__(out self):
         self.bench_names = List[String]()
     
-    def add_bench(inout self, name: String):
+    def add_bench(mut self, name: String):
         self.bench_names.append(name)
 
-    def run(inout self, config: BenchConfig) -> BenchReport:
+    def run(mut self, config: BenchConfig) -> BenchReport:
         var report = BenchReport()
         if config.capture_env:
             report.env = EnvironmentInfo()
-        return report
+        return report^
 
 struct BenchConfig:
     var warmup_iters: Int
